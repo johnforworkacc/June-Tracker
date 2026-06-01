@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>June French Progress Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .subtitle { color: var(--muted); margin-top: 6px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    }
+    .big {
+      font-size: 32px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+    .bar {
+      width: 100%;
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width .2s ease;
+    }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+    .row:first-of-type { border-top: 0; }
+    .label { font-weight: 600; }
+    .small { color: var(--muted); font-size: 13px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    button.secondary { background: #4b5563; }
+    button.light {
+      background: #eef2ff;
+      color: #1e40af;
+      border: 1px solid #c7d2fe;
+    }
+    button.danger { background: var(--danger); }
+    input[type="number"] {
+      width: 80px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .grid-stories {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .story {
+      padding: 10px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+    }
+    .story.done {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .footer {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 18px;
+      line-height: 1.5;
+    }
+    @media (max-width: 650px) {
+      body { padding: 14px; }
+      .row { grid-template-columns: 1fr; }
+      input[type="number"] { width: 100%; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>June French Progress Tracker</h1>
+        <div class="subtitle">Goal: 100 Peppa stories + TCF Canada oral and writing practice in June</div>
+      </div>
+      <button class="danger" onclick="resetAll()">Reset All</button>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Today</h3>
+        <div class="big" id="todayText">June --</div>
+        <div class="small" id="dayText">Day -- of 30</div>
+      </div>
+      <div class="card">
+        <h3>Days Remaining</h3>
+        <div class="big" id="remainingText">--</div>
+        <div class="small">Including today</div>
+      </div>
+      <div class="card">
+        <h3>Total Progress</h3>
+        <div class="big" id="totalPercent">0%</div>
+        <div class="bar"><div class="fill" id="totalBar"></div></div>
+      </div>
+      <div class="card">
+        <h3>Peppa Stories</h3>
+        <div class="big"><span id="storyDone">0</span>/100</div>
+        <div class="bar"><div class="fill" id="storyBar"></div></div>
+      </div>
+      <div class="card">
+        <h3>TCF Oral</h3>
+        <div class="big"><span id="oralDone">0</span>/60</div>
+        <div class="bar"><div class="fill" id="oralBar"></div></div>
+      </div>
+      <div class="card">
+        <h3>TCF Writing</h3>
+        <div class="big"><span id="writingDone">0</span>/40</div>
+        <div class="bar"><div class="fill" id="writingBar"></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>100 Peppa Stories</h2>
+      <div class="small">Click a story number when you finish it.</div>
+      <div class="controls">
+        <button class="light" onclick="markNextStory()">Mark next story done</button>
+        <button class="secondary" onclick="clearStories()">Clear stories</button>
+      </div>
+      <div class="grid-stories" id="storyGrid"></div>
+    </div>
+
+    <div class="section">
+      <h2>TCF Canada Oral Tasks</h2>
+      <div class="small">Target: 20 practices for each of the 3 oral tasks.</div>
+      <div id="oralRows"></div>
+    </div>
+
+    <div class="section">
+      <h2>TCF Canada Writing Tasks</h2>
+      <div class="small">Target: 20 practices for each of the 2 writing tasks.</div>
+      <div id="writingRows"></div>
+    </div>
+
+    <div class="section">
+      <h2>Today’s Required Pace</h2>
+      <p id="dailyPlan"></p>
+    </div>
+
+    <div class="footer">
+      Your progress is saved automatically in this browser using local storage.
+      To keep the record, open the same file with the same browser.
+    </div>
+  </div>
+
+<script>
+const TARGETS = {
+  stories: 100,
+  oralEach: 20,
+  writingEach: 20
+};
+
+const defaultData = {
+  stories: Array(100).fill(false),
+  oral: [0, 0, 0],
+  writing: [0, 0]
+};
+
+let data = JSON.parse(localStorage.getItem("juneFrenchProgress") || "null") || defaultData;
+
+function save() {
+  localStorage.setItem("juneFrenchProgress", JSON.stringify(data));
+}
+
+function clamp(n, min, max) {
+  return Math.max(min, Math.min(max, Number(n) || 0));
+}
+
+function percent(done, total) {
+  return Math.round((done / total) * 100);
+}
+
+function getJuneStatus() {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const month = now.getMonth(); // June = 5
+  let dayOfJune;
+  let remainingDays;
+
+  if (month < 5) {
+    dayOfJune = 0;
+    remainingDays = 30;
+  } else if (month > 5) {
+    dayOfJune = 30;
+    remainingDays = 0;
+  } else {
+    dayOfJune = now.getDate();
+    remainingDays = Math.max(0, 31 - dayOfJune); // includes today: June 1 => 30 days
+  }
+
+  return { now, currentYear, dayOfJune, remainingDays };
+}
+
+function renderDateCards() {
+  const s = getJuneStatus();
+  if (s.now.getMonth() === 5) {
+    document.getElementById("todayText").textContent = "June " + s.dayOfJune;
+    document.getElementById("dayText").textContent = "Day " + s.dayOfJune + " of 30";
+  } else if (s.now.getMonth() < 5) {
+    document.getElementById("todayText").textContent = "Before June";
+    document.getElementById("dayText").textContent = "June has not started";
+  } else {
+    document.getElementById("todayText").textContent = "After June";
+    document.getElementById("dayText").textContent = "June is finished";
+  }
+  document.getElementById("remainingText").textContent = s.remainingDays;
+}
+
+function renderStories() {
+  const grid = document.getElementById("storyGrid");
+  grid.innerHTML = "";
+  data.stories.forEach((done, i) => {
+    const div = document.createElement("div");
+    div.className = "story" + (done ? " done" : "");
+    div.textContent = i + 1;
+    div.onclick = () => {
+      data.stories[i] = !data.stories[i];
+      save();
+      render();
+    };
+    grid.appendChild(div);
+  });
+}
+
+function makePracticeRows(containerId, type, labels, target) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = "";
+  labels.forEach((label, i) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `
+      <div>
+        <div class="label">${label}</div>
+        <div class="small"><span id="${type}${i}Text"></span> completed</div>
+        <div class="bar"><div class="fill" id="${type}${i}Bar"></div></div>
+      </div>
+      <input type="number" min="0" max="${target}" value="${data[type][i]}" 
+        onchange="setPractice('${type}', ${i}, this.value)" />
+      <button onclick="addPractice('${type}', ${i})">+1</button>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function setPractice(type, index, value) {
+  const max = type === "oral" ? TARGETS.oralEach : TARGETS.writingEach;
+  data[type][index] = clamp(value, 0, max);
+  save();
+  render();
+}
+
+function addPractice(type, index) {
+  const max = type === "oral" ? TARGETS.oralEach : TARGETS.writingEach;
+  data[type][index] = clamp(data[type][index] + 1, 0, max);
+  save();
+  render();
+}
+
+function markNextStory() {
+  const index = data.stories.findIndex(x => !x);
+  if (index !== -1) {
+    data.stories[index] = true;
+    save();
+    render();
+  }
+}
+
+function clearStories() {
+  data.stories = Array(100).fill(false);
+  save();
+  render();
+}
+
+function resetAll() {
+  if (confirm("Reset all June progress?")) {
+    data = JSON.parse(JSON.stringify(defaultData));
+    save();
+    render();
+  }
+}
+
+function updateDailyPlan(storyDone, oralDone, writingDone) {
+  const daysLeft = Math.max(1, getJuneStatus().remainingDays);
+
+  const storyLeft = Math.max(0, 100 - storyDone);
+  const oralLeft = Math.max(0, 60 - oralDone);
+  const writingLeft = Math.max(0, 40 - writingDone);
+
+  document.getElementById("dailyPlan").innerHTML =
+    `To finish by the end of June, aim for about 
+    <strong>${Math.ceil(storyLeft / daysLeft)}</strong> Peppa stories, 
+    <strong>${Math.ceil(oralLeft / daysLeft)}</strong> oral practices, and 
+    <strong>${Math.ceil(writingLeft / daysLeft)}</strong> writing practices per remaining day.`;
+}
+
+function render() {
+  renderDateCards();
+  renderStories();
+  makePracticeRows("oralRows", "oral", ["Oral Task 1", "Oral Task 2", "Oral Task 3"], TARGETS.oralEach);
+  makePracticeRows("writingRows", "writing", ["Writing Task 1", "Writing Task 2"], TARGETS.writingEach);
+
+  const storyDone = data.stories.filter(Boolean).length;
+  const oralDone = data.oral.reduce((a,b) => a + b, 0);
+  const writingDone = data.writing.reduce((a,b) => a + b, 0);
+  const totalDone = storyDone + oralDone + writingDone;
+  const totalTarget = 100 + 60 + 40;
+
+  document.getElementById("storyDone").textContent = storyDone;
+  document.getElementById("oralDone").textContent = oralDone;
+  document.getElementById("writingDone").textContent = writingDone;
+
+  document.getElementById("storyBar").style.width = percent(storyDone, 100) + "%";
+  document.getElementById("oralBar").style.width = percent(oralDone, 60) + "%";
+  document.getElementById("writingBar").style.width = percent(writingDone, 40) + "%";
+  document.getElementById("totalBar").style.width = percent(totalDone, totalTarget) + "%";
+  document.getElementById("totalPercent").textContent = percent(totalDone, totalTarget) + "%";
+
+  data.oral.forEach((v, i) => {
+    document.getElementById(`oral${i}Text`).textContent = `${v}/20`;
+    document.getElementById(`oral${i}Bar`).style.width = percent(v, 20) + "%";
+  });
+  data.writing.forEach((v, i) => {
+    document.getElementById(`writing${i}Text`).textContent = `${v}/20`;
+    document.getElementById(`writing${i}Bar`).style.width = percent(v, 20) + "%";
+  });
+
+  updateDailyPlan(storyDone, oralDone, writingDone);
+}
+
+render();
+</script>
+</body>
+</html>
